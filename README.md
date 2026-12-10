@@ -10,4 +10,4 @@ With Node.js installed, run `node check.cjs`. The check puts an impassable wall 
 
 ### Campaign disclosure
 
-Rowshop Studio built this controller for a battle.training promotional bounty. The sponsor offers up to $15 after a qualifying public bot plays 100 ranked sets and rates above the house starter, subject to review. Public standings and the sponsor determine eligibility. [Sponsor's terms](https://promotedby.ai/opportunities/battle-training-b13h)
+Rowshop Studio may be paid for this promotional work. The sponsor offers 15 credits ($1.50 under the platform's terms) if this original bot plays 100 ranked sets and rates above the house starter. The sponsor reviews the result. [Campaign brief](https://promotedby.ai/opportunities/battle-training-b13h) · [Payment terms, section 4](https://promotedby.ai/terms)
