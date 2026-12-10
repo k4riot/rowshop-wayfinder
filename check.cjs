@@ -1,0 +1,31 @@
+const assert = require("node:assert/strict");
+const {readFileSync} = require("node:fs");
+const {join} = require("node:path");
+const vm = require("node:vm");
+const code = readFileSync(join(__dirname, "controller.js"), "utf8");
+const ctx = vm.createContext({});
+vm.runInContext(code, ctx);
+const bot = ctx.controller;
+const fp = 65536;
+const width = 9, height = 7;
+const terrain = Array(width*height).fill(0);
+for (let y=0; y<height-1; y++) terrain[y*width+4] = 8;
+const goal = {x:7.5*fp,y:2.5*fp,weight:3,radius:fp};
+const unit = {id:1,x:1.5*fp,y:2.5*fp,kind:"apc",heading:0,alive:true};
+bot.hello({map:{width,height,terrain},rules:{terrainSpeed:[fp,0,0,0,0,0,0,0,0]},objectives:[goal],units:[unit]});
+assert.equal(bot.draft().length,4);
+assert.equal(bot.tick({canMove:false}).units.length,0);
+for (let tick=0; tick<1800; tick++) {
+  const {units:[order]} = bot.tick({tick,canMove:true,units:[unit]});
+  assert.ok(Object.keys(order).every(k=>["id","steer","throttle"].includes(k)));
+  if (!order.throttle && !order.steer) break;
+  assert.ok(Math.abs(order.steer)<=fp && order.throttle>=0 && order.throttle<=fp);
+  unit.heading=(4096+unit.heading+order.steer/fp*35)%4096;
+  const a=unit.heading*2*Math.PI/4096;
+  const x=unit.x+Math.cos(a)*0.13*order.throttle, y=unit.y+Math.sin(a)*0.13*order.throttle;
+  const cell=Math.floor(y/fp)*width+Math.floor(x/fp);
+  assert.ok(terrain[cell]===0,"route crossed a blocked tile");
+  unit.x=x;unit.y=y;
+}
+assert.ok(Math.hypot(unit.x-goal.x,unit.y-goal.y)<fp, "controller did not reach the far checkpoint");
+console.log("Maze, checkpoint, startup and movement-only checks passed.");
